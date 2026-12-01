@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tarnostudent — Личное наставничество по трейдингу</title>
+
+  <!-- Шрифт Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            darkBg: '#0B0E11',
+            darkSidebar: '#0F1318',
+            darkCard: '#12161C',
+            darkBorder: '#1E242D',
+            darkText: '#F3F4F6',
+            darkMuted: '#9CA3AF',
+            darkAmber: '#F59E0B',
+
+            lightBg: '#F7F8FA',
+            lightSidebar: '#FFFFFF',
+            lightCard: '#FFFFFF',
+            lightBorder: '#E2E8F0',
+            lightText: '#111827',
+            lightMuted: '#4B5563',
+            lightAmber: '#D97706',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      transition: background-color 0.2s ease, color 0.2s ease;
+      overflow-x: hidden;
+    }
+
+    .surface-card {
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeTab 0.2s ease-out;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeTab {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Тонкий аккуратный скроллбар */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(138, 148, 166, 0.25);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+
+<body class="bg-lightBg text-lightText dark:bg-darkBg dark:text-darkText antialiased selection:bg-lightAmber/20 dark:selection:bg-darkAmber/20">
+
+  <div class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Затемнение фона для мобильного бокового меню -->
+    <div
+      id="mobileBackdrop"
+      class="fixed inset-0 z-40 bg-black/60 backdrop-blur-xs hidden lg:hidden"
+      aria-hidden="true"
+    ></div>
+
+    <!-- Левая боковая панель навигации (Sidebar) -->
+    <aside
+      id="sidebar"
+      aria-label="Навигация академии"
+      class="fixed inset-y-0 left-0 z-50 w-72 shrink-0 flex flex-col justify-between border-r border-lightBorder dark:border-darkBorder bg-lightSidebar dark:bg-darkSidebar transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-200 ease-out"
+    >
+      <!-- Верхняя часть сайдбара -->
+      <div class="p-5 flex-1 overflow-y-auto">
+        <!-- Логотип + кнопка закрытия на мобильных -->
+        <div class="flex items-center justify-between gap-2">
+          <button
+            type="button"
+            data-tab-target="overview"
+            class="nav-jump flex items-center gap-3 text-left cursor-pointer focus:outline-none"
+          >
+            <!-- Геометрический куб-логотип в янтарных тонах -->
+            <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-lightAmber/15 dark:bg-darkAmber/15 border border-lightAmber/35 dark:border-darkAmber/35 text-lightAmber dark:text-darkAmber">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 2.75L20.25 7.5V16.5L12 21.25L3.75 16.5V7.5L12 2.75Z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 21.25V12M12 12L20.25 7.5M12 12L3.75 7.5" />
+              </svg>
+            </span>
+            <div>
+              <span class="block text-lg font-bold tracking-tight text-lightText dark:text-darkText leading-none">
+                Tarnostudent
+              </span>
+              <span class="block text-[11px] font-medium text-lightMuted dark:text-darkMuted mt-1">
+                Trading Mentorship
+              </span>
+            </div>
+          </button>
+
+          <button
+            id="closeSidebarBtn"
+            type="button"
+            aria-label="Закрыть меню"
+            class="lg:hidden inline-flex h-9 w-9 items-center justify-center rounded-xl border border-lightBorder dark:border-darkBorder text-lightMuted dark:text-darkMuted hover:text-lightText dark:hover:text-darkText cursor-pointer"
+          >
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Главная янтарная кнопка действия (как на скриншоте) -->
+        <button
+          type="button"
+          data-tab-target="telegram"
+          class="nav-jump mt-5 w-full inline-flex items-center justify-center rounded-xl bg-lightAmber dark:bg-darkAmber px-4 py-3 text-sm font-semibold text-white dark:text-darkBg hover:opacity-95 transition-opacity cursor-pointer shadow-xs"
+        >
+          Начать обучение
+        </button>
+
+        <!-- Заголовок секции меню -->
+        <div class="mt-7 mb-2.5 px-2.5 text-[11px] font-semibold uppercase tracking-wider text-lightMuted dark:text-darkMuted">
+          Меню академии
+        </div>
+
+        <!-- Вкладки навигации -->
+        <nav class="space-y-1" id="sidebarNav">
+          <!-- 1. Обзор (активна по умолчанию) -->
+          <button
+            type="button"
+            data-tab="overview"
+            class="sidebar-tab w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors cursor-pointer text-left"
+          >
+            <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zM14 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z" />
+            </svg>
+            <span>Обзор</span>
+          </button>
+
+          <!-- 2. О стратегии -->
+          <button
+            type="button"
+            data-tab="strategy"
+            class="sidebar-tab w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors cursor-pointer text-left"
+          >
+            <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" />
+            </svg>
+            <span>О стратегии</span>
+          </button>
+
+          <!-- 3. Вход в рынок -->
+          <button
+            type="button"
+            data-tab="entry"
+            class="sidebar-tab w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors cursor-pointer text-left"
+          >
+            <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+            <span>Вход в рынок</span>
+          </button>
+
+          <!-- 4. Доработка стратегии -->
+          <button
+            type="button"
+            data-tab="refinement"
+            class="sidebar-tab w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors cursor-pointer text-left"
+          >
+            <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+            </svg>
+            <span>Доработка стратегии</span>
+          </button>
+
+          <!-- 5. Формат и процесс -->
+          <button
+            type="button"
+            data-tab="format"
+            class="sidebar-tab w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors cursor-pointer text-left"
+          >
+            <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span>Формат и процесс</span>
+          </button>
+
+          <!-- 6. Заявка в Telegram -->
+          <button
+            type="button"
+            data-tab="telegram"
+            class="sidebar-tab w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors cursor-pointer text-left"
+          >
+            <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+            </svg>
+            <span>Заявка в Telegram</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Нижняя часть сайдбара: сегментированный переключатель Dark / Light -->
+      <div class="p-4 border-t border-lightBorder dark:border-darkBorder">
+        <div
+          role="group"
+          aria-label="Выбор темы оформления"
+          class="grid grid-cols-2 gap-1 rounded-xl border border-lightBorder dark:border-darkBorder bg-lightBg dark:bg-darkBg p-1"
+        >
+          <button
+            id="themeDarkBtn"
+            type="button"
+            class="flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition-colors cursor-pointer"
+          >
+            <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            </svg>
+            <span>Dark</span>
+          </button>
+
+          <button
+            id="themeLightBtn"
+            type="button"
+            class="flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition-colors cursor-pointer"
+          >
+            <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+            <span>Light</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Правая основная рабочая область -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Верхняя панель (Top Bar) -->
+      <header class="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-lightBorder dark:border-darkBorder bg-lightBg/90 dark:bg-darkBg/90 backdrop-blur-md px-4 py-3.5 sm:px-8">
+        <div class="flex items-center gap-3">
+          <!-- Кнопка открытия меню на мобильных и планшетах -->
+          <button
+            id="openSidebarBtn"
+            type="button"
+            aria-label="Открыть меню вкладок"
+            class="lg:hidden inline-flex h-10 w-10 items-center justify-center rounded-xl border border-lightBorder dark:border-darkBorder bg-lightCard dark:bg-darkCard text-lightText dark:text-darkText cursor-pointer"
+          >
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+
+          <div>
+            <div class="flex items-center gap-2 text-xs text-lightMuted dark:text-darkMuted">
+              <span>Tarnostudent</span>
+              <span>/</span>
+              <span id="currentBreadcrumb" class="font-medium text-lightAmber dark:text-darkAmber">Обзор</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <button
+            type="button"
+            data-tab-target="telegram"
+            class="nav-jump inline-flex items-center justify-center rounded-xl border border-lightBorder dark:border-darkBorder bg-lightCard dark:bg-darkCard px-3.5 py-2 text-xs font-semibold text-lightText dark:text-darkText hover:border-lightAmber dark:hover:border-darkAmber transition-colors cursor-pointer"
+          >
+            Связаться в ТГ
+          </button>
+        </div>
+      </header>
+
+      <!-- Контейнер вкладок -->
+      <main class="flex-1 p-4 sm:p-8 max-w-6xl w-full mx-auto">
+
+        <!-- =========================================================
+             ВКЛАДКА 1: ОБЗОР (Dashboard Overview — активна по умолчанию)
+        ========================================================== -->
+        <section id="tab-overview" class="tab-panel active space-y-6">
+          <!-- Приветствие -->
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-lightMuted dark:text-darkMuted">
+                Панель академии
+              </p>
+              <h1 class="mt-1 text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-lightText dark:text-darkText">
+                Добро пожаловать в <span class="text-lightAmber dark:text-darkAmber">Tarnostudent</span>!
+              </h1>
+              <p class="mt-2 text-sm sm:text-base text-lightMuted dark:text-darkMuted max-w-2xl">
+                Персональное обучение торговле криптовалютой и фондовыми индексами: живые уроки онлайн, домашние задания и прямая поддержка в ЛС.
+              </p>
+            </div>
+            <button
+              type="button"
+              data-tab-target="strategy"
+              class="nav-jump shrink-0 inline-flex items-center justify-center rounded-xl border border-lightBorder dark:border-darkBorder bg-lightCard dark:bg-darkCard px-4 py-2.5 text-xs sm:text-sm font-semibold text-lightText dark:text-darkText hover:border-lightAmber dark:hover:border-darkAmber transition-colors cursor-pointer"
+            >
+              Подробнее о стратегии →
+            </button>
+          </div>
+
+          <!-- Верхний ряд: 3 ключевые карточки преимуществ -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="surface-card rounded-2xl border border-lightBorder dark:border-darkBorder bg-lightCard dark:bg-darkCard p-5">
+              <div class="text-xs font-medium text-lightMuted dark:text-darkMuted">Формат эфиров</div>
+              <div class="mt-2 text-2xl font-bold text-lightAmber dark:text-darkAmber">Уроки онлайн</div>
+              <div class="mt-1 text-xs text-lightMuted dark:text-darkMuted">Живые занятия в реальном времени без записанных видео</div>
+            </div>
+
+            <div class="surface-card rounded-2xl border border-lightBorder dark:border-darkBorder bg-lightCard dark:bg-darkCard p-5">
+              <div class="text-xs font-medium text-lightMuted dark:text-darkMuted">Закрепление навыка</div>
+              <div class="mt-2 text-2xl font-bold text-lightText dark:text-darkText">Домашние задания</div>
+              <div class="mt-1 text-xs text-lightMuted dark:text-darkMuted">Практика после каждой встречи с персональной проверкой</div>
+            </div>
+
+            <div class="surface-card rounded-2xl border border-lightBorder dark:border-darkBorder bg-lightCard dark:bg-darkCard p-5">
+              <div class="text-xs font-medium text-lightMuted dark:text-darkMuted">Обратная связь</div>
+              <div class="mt-2 text-2xl font-bold text-lightAmber dark:text-darkAmber">Поддержка в ЛС</div>
+              <div class="mt-1 text-xs text-lightMuted dark:text-darkMuted">Прямой контакт в Telegram между созвонами</div>
+            </div>
+          </div>
+
+          <!-- Средний ряд: две карточки треков с переходом в отдельные вкладки -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="surface-card flex flex-col justify-between rounded-2xl border border-lightBorder dark:border-darkBorder bg-lightCard dark:bg-darkCard p-6">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="inline-flex items-center rounded-lg bg-lightAmber/15 dark:bg-darkAmber/15 px-2.5 py-1 text-xs font-semibold text-lightAmber dark:text-darkAmber">
+                    Трек 01 • С нуля
+                  </span>
+                  <span class="text-xs text-lightMuted dark:text-darkMuted">Мини-группа 3 чел. / 1 на 1</span>
+                </div>
+                <h2 class="mt-4 text-xl font-bold text-lightText dark:text-darkText">Вход в рынок</h2>
+                <p class="mt-2 text-sm leading-relaxed text-lightMuted dark:text-darkMuted">
+                  Для тех, кто начинает с самого нуля: спокойное погружение в криптовалюту и фондовые индексы, база графиков, логика сделок и практика с проверкой домашек.
+                </p>
+              </div>
+              <div class="mt-6 pt-4 border-t border-lightBorder dark:border-darkBorder flex items-center justify-between gap-3">
+                <button
+                  type="button"
+                  data-tab-target="entry"
+                  class="nav-jump text-xs sm:text-sm font-semibold text-lightAmber dark:text-darkAmber hover:underline cursor-pointer"
+                >
+                  Открыть вкладку «Вход в рынок» →
+                </button>
+              </div>
+            </div>
+
+            <div class="surface-card flex flex-col justify-between rounded-2xl border border-lightBorder dark:border-darkBorder bg-lightCard dark:bg-darkCard p-6">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="inline-flex items-center rounded-lg bg-lightAmber/15 dark:bg-darkAmber/15 px-2.5 py-1 text-xs font-semibold text-lightAmber dark:text-darkAmber">
+                    Трек 02 • Для трейдеров
+                  </span>
+                  <span class="text-xs text-lightMuted dark:text-darkMuted">Мини-группа 3 чел. / 1 на 1</span>
+                </div>
+                <h2 class="mt-4 text-xl font-bold text-lightText dark:text-darkText">Доработка стратегии</h2>
+                <p class="mt-2 text-sm leading-relaxed text-lightMuted dark:text-darkMuted">
+                  Для действующих трейдеров, которым нужно закрыть пробелы в системе, разобрать ошибки и адаптировать личную стратегию под крипту и индексы.
+                </p>
+              </div>
+              <div class="mt-6 pt-4 border-t border-lightBorder dark:border-darkBorder flex items-center justify-between gap-3">
+                <button
+                  type="button"
+                  data-tab-target="refinement"
+                  class="nav-jump text-xs sm:text-sm font-semibold text-lightAmber dark:text-darkAmber hover:underline cursor-pointer"
+                >
+                  Открыть вкладку «Доработка стратегии» →
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Нижний ряд: карточка процесса и быстрого перехода в Telegram -->
+          <div class="rounded-2xl border border-lightBorder dark:border-darkBorder bg-lightCard dark:bg-darkCard p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
+            <div>
+              <h3 class="text-lg font-bold text-lightText dark:text-darkText">
+                Сначала знакомимся в Telegram, потом выбираем формат
+              </h3>
+              <p class="mt-1.5 text-sm text-lightMuted dark:text-darkMuted max-w-2xl">
+                Перед стартом важно понять ваш текущий уровень: работаете ли вы в трейдинге давно или только начинаете с нуля. Перейдите во вкладку заявки, чтобы сформировать сообщение.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-3 shrink-0">
+              <button
+                type="button"
+                data-tab-target="format"
+                class="nav-jump rounded-xl border border-lightBorder dark:border-darkBorder bg-lightBg dark:bg-darkBg px-4 py-2.5 text-xs sm:text-sm font-semibold text-lightText dark:text-darkText hover:border-lightAmber dark:hover:border-darkAmber transition-colors cursor-pointer"
+              >
+                Формат и процесс
+              </button>
+              <button
+                type="button"
+                data-tab-target="telegram"
+                class="nav-jump rounded-xl bg-lightAmber dark:bg-darkAmber px-4 py-2.5 text-xs sm:text-sm font-semibold text-white dark:text-darkBg hover:opacity-95 transition-opacity cursor-pointer"
+              >
+                Перейти к заявке →
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             ВКЛАДКА 2: О СТРАТЕГИИ
+        ========================================================== -->
+        <section id="tab-strategy" class="tab-panel space-y-6">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-lightAmber dark:text-darkAmber">
+              О стратегии и подходе
+            </p>
+            <h1 class="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-lightText dark:text-darkText">
+              Системная логика без угадайки и шаблонов
+            </h1>
+            <p class="mt-2 text-sm sm:text-base text-lightMuted dark:text-darkMuted max-w-3xl">
+              В основе обучения лежит практическая стратегия, которая применяется на двух ключевых направлениях — криптовалютном рынке и фондовых индексах.
+            </p>
+          </div>
+
+          <!-- Два рыночных направления -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div class="rounded-2xl border border-lightBorder dark:border-darkBorder bg-lightCard dark:bg-darkCard p-6">
+              <span class="inline-flex items-center rounded-lg bg-lightAmber/15 dark:bg-darkAmber/15 px-2.5 py-1 text-xs font-semibold text-lightAmber dark:text-darkAmber">
+                Рынок 01
+              </span>
+              <h2 class="mt-3 text-xl font-bold text-lightText dark:text-darkText">Криптовалюта</h2>
+              <p class="mt-2 text-sm leading-relaxed text-lightMuted dark:text-darkMuted">
+                Анализ структуры движения, работы ликвидности и ключевых зон принятия решений на высоколиквидных криптоактивах с чётким контролем риска на каждую сделку.
+              </p>
+            </div>
+
+            <div class="rounded-2xl border border-lightBorder dark:border-darkBorder bg-lightCard dark:bg-darkCard p-6">
+              <span class="inline-flex items-center rounded-lg bg-lightAmber/15 dark:bg-darkAmber/15 px-2.5 py-1 text-xs font-semibold text-lightAmber dark:text-darkAmber">
+                Рынок 02
+              </span>
+              <h2 class="mt-3 text-xl font-bold text-lightText dark:text-darkText">Фондовые индексы</h2>
+              <p class="mt-2 text-sm leading-relaxed text-lightMuted dark:text-darkMuted">
+                Понимание сессионной динамики, реакции цены на макроуровни и отбор чистых сценариев входа на индексных инструментах.
+              </p>
+            </div>
+          </div>
+
+          <!-- Принципы принятия решений -->
+          <div class="rounded-2xl border border-lightBorder dark:border-darkBorder bg-lightCard dark:bg-darkCard p-6 space-y-4">
+            <h3 class="text-lg font-bold text-lightText dark:text-darkText">Ключевые принципы работы по стратегии</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="rounded-xl border border-lightBorder dark:border-darkBorder bg-lightBg dark:bg-darkBg p-4">
+                <div class="text-xs font-bold text-lightAmber dark:text-darkAmber">01 / Контекст рынка</div>
+                <p class="mt-1.5 text-xs sm:text-sm text-lightMuted dark:text-darkMuted">
+                  Сначала определяем направление и логику старшего контекста, и только потом ищем точку входа на рабочем таймфрейме.
+                </p>
+              </div>
+              <div class="rounded-xl border border-lightBorder dark:border-darkBorder bg-lightBg dark:bg-darkBg p-4">
+                <div class="text-xs font-bold text-lightAmber dark:text-darkAmber">02 / Критерии входа и выхода</div>
+                <p class="mt-1.5 text-xs sm:text-sm text-lightMuted dark:text-darkMuted">
+                  Каждая сделка открывается по понятным условиям отмены сценария и фиксирования результата без эмоциональных решений.
+                </p>
+              </div>
+              <div class="rounded-xl border border-lightBorder dark:border-darkBorder bg-lightBg dark:bg-darkBg p-4">
+                <div class="text-xs font-bold text-lightAmber dark:text-darkAmber">03 / Адаптация под ученика</div>
+                <p class="mt-1.5 text-xs sm:text-sm text-lightMuted dark:text-darkMuted">
+                  Новички осваивают логику с нуля, а опытные трейдеры встраивают недостающие элементы в уже существующую систему.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             ВКЛАДКА 3: ВХОД В РЫНОК (Трек 1 — для новичков с нуля)
+        ========================================================== -->
+        <section id="tab-entry" class="tab-panel space-y-6">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+              <span class="inline-flex items-center rounded-lg bg-lightAmber/15 dark:bg-darkAmber/15 px-2.5 py-1 text-xs font-semibold text-lightAmber dark:text-darkAmber">
+                Трек 01 • Для обучения с нуля
+              </span>
+              <h1 class="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-lightText dark:text-darkText">
+                Вход в рынок
+              </h1>
+              <p class="mt-2 text-sm sm:text-base text-lightMuted dark:text-darkMuted max-w-3xl">
+                Трек для тех, кто ничего не знает о трейдинге или только начинает знакомство с криптовалютой и фондовыми индексами. Выстраиваем фундамент спокойно и по шагам.
+              </p>
+            </div>
+          </div>
+
+          <!-- Карточки содержания трека -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div class="rounded-2xl border border-lightBorder dark:border-darkBorder bg-lightCard dark:bg-darkCard p-6">
+              <div class="text-xs font-semibold uppercase tracking-wider text-lightAmber dark:text-darkAmber">Кому подходит</div>
+              <h2 class="mt-2 text-lg font-bold text-lightText dark:text-darkText">Старт без хаоса</h2>
+              <p class="mt-2.5 text-sm leading-relaxed text-lightMuted dark:text-darkMuted">
+                Если вы никогда не открывали торговый терминал или пробовали разобраться по разрозненным видео и запутались. Здесь вас ведут с самого начала понятным языком.
+              </p>
+            </div>
+
+            <div class="rounded-2xl border border-lightBorder dark:border-darkBorder bg-lightCard dark:bg-darkCard p-6">
+              <div class="text-xs font-semibold uppercase tracking-wider text-lightAmber dark:text-darkAmber">На чём фокус</div>
+              <h2 class="mt-2 text-lg font-bold text-lightText dark:text-darkText">База рынков и стратегии</h2>
+              <p class="mt-2.5 text-sm leading-relaxed text-lightMuted dark:text-darkMuted">
+                Устройство крипторынка и фондовых индексов, работа с графиками, логика поиска точки входа, правила риска и дисциплина первых шагов.
+              </p>
+            </div>
+
+            <div class="rounded-2xl border border-lightBorder dark:border-darkBorder bg-lightCard dark:bg-darkCard p-6">
+              <div class="text-xs font-semibold uppercase tracking-wider text-lightAmber dark:text-darkAmber">Как проходит</div>
+              <h2 class="mt-2 text-lg font-bold text-lightText dark:text-darkText">Уроки, ДЗ и ЛС</h2>
+              <p class="mt-2.5 text-sm leading-relaxed text-lightMuted dark:text-darkMuted">
+                Живые уроки онлайн без сухих записей, практические домашние задания на графиках и возможность задать любой вопрос наставнику в ЛС.
+              </p>
+            </div>
+          </div>
+
+          <!-- Сравнение форматов для трека 'Вход в рынок' -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div class="rounded-2xl border border-lightBorder dark:border-darkBorder bg-lightCard dark:bg-darkCard p-6 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between">
+                  <h3 class="text-xl font-bold text-lightText dark:text-darkText">Мини-группа (3 человека)</h3>
+                  <span class="rounded-full border border-lightBorder dark:border-darkBorder bg-lightBg dark:bg-darkBg px-3 py-1 text-xs font-medium text-lightMuted dark:text-darkMuted">
+                    Базовая цена
+                  </span>
+                </div>
+                <p class="mt-2 text-sm text-lightMuted dark:text-darkMuted">
+                  Обучение в компактной группе из трёх человек: общие уроки онлайн, разбор домашек каждого участника и поддержка в ЛС.
+                </p>
+              </div>
+              <button
+                type="button"
+                data-preset-exp="С нуля / ничего не знаю"
+                data-preset-track="Вход в рынок"
+                data-preset-format="Мини-группа (3 человека)"
+                class="preset-apply-btn mt-6 w-full rounded-xl border border-lightBorder dark:border-darkBorder bg-lightBg dark:bg-darkBg px-4 py-3 text-sm font-semibold text-lightText dark:text-darkText hover:border-lightAmber dark:hover:border-darkAmber transition-colors cursor-pointer"
+              >
+                Выбрать «Вход в рынок» в мини-группе →
+              </button>
+            </div>
+
+            <div class="rounded-2xl border-2 border-lightAmber/70 dark:border-darkAmber/70 bg-lightCard dark:bg-darkCard p-6 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between">
+                  <h3 class="text-xl font-bold text-lightText dark:text-darkText">Индивидуально (1 на 1)</h3>
+                  <span class="rounded-full bg-lightAmber/15 dark:bg-darkAmber/15 px-3 py-1 text-xs font-semibold text-lightAmber dark:text-darkAmber">
+                    Персональный тариф
+                  </span>
+                </div>
+                <p class="mt-2 text-sm text-lightMuted dark:text-darkMuted">
+                  Всё время каждого урока посвящено только вам, вашему темпу понимания материала и разбору ваших вопросов.
+                </p>
+              </div>
+              <button
+                type="button"
+                data-preset-exp="С нуля / ничего не знаю"
+                data-preset-track="Вход в рынок"
+                data-preset-format="Индивидуально (1 на 1)"
+                class="preset-apply-btn mt-6 w-full rounded-xl bg-lightAmber dark:bg-darkAmber px-4 py-3 text-sm font-semibold text-white dark:text-darkBg hover:opacity-95 transition-opacity cursor-pointer"
+              >
+                Выбрать «Вход в рынок» 1 на 1 →
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             ВКЛАДКА 4: ДОРАБОТКА СТРАТЕГИИ (Трек 2 — для трейдеров)
+        ========================================================== -->
+        <section id="tab-refinement" class="tab-panel space-y-6">
+          <div>
+            <span class="inline-flex items-center rounded-lg bg-lightAmber/15 dark:bg-darkAmber/15 px-2.5 py-1 text-xs font-semibold text-lightAmber dark:text-darkAmber">
+              Трек 02 • Для действующих трейдеров
+            </span>
+            <h1 class="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-lightText dark:text-darkText">
+              Доработка стратегии
+            </h1>
+            <p class="mt-2 text-sm sm:text-base text-lightMuted dark:text-darkMuted max-w-3xl">
+              Трек для тех, кто уже имеет опыт в трейдинге, но хочет закрыть конкретные пробелы, навести порядок в системе и внедрить рабочие правила под криптовалюту и индексы.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div class="rounded-2xl border border-lightBorder dark:border-darkBorder bg-lightCard dark:bg-darkCard p-6">
+              <div class="text-xs font-semibold uppercase tracking-wider text-lightAmber dark:text-darkAmber">Диагностика</div>
+              <h2 class="mt-2 text-lg font-bold text-lightText dark:text-darkText">Разбор текущей торговли</h2>
+              <p class="mt-2.5 text-sm leading-relaxed text-lightMuted dark:text-darkMuted">
+                Смотрим, где именно теряется логика входа или управления позицией, почему возникают системные ошибки и чего не хватает для стабильности.
+              </p>
+            </div>
+
+            <div class="rounded-2xl border border-lightBorder dark:border-darkBorder bg-lightCard dark:bg-darkCard p-6">
+              <div class="text-xs font-semibold uppercase tracking-wider text-lightAmber dark:text-darkAmber">Калибровка</div>
+              <h2 class="mt-2 text-lg font-bold text-lightText dark:text-darkText">Внедрение логики стратегии</h2>
+              <p class="mt-2.5 text-sm leading-relaxed text-lightMuted dark:text-darkMuted">
+                Дополняем пробелы в вашем подходе, настраиваем отбор ситуаций на крипте и фондовых индексах, оттачиваем управление сделкой.
+              </p>
+            </div>
+
+            <div class="rounded-2xl border border-lightBorder dark:border-darkBorder bg-lightCard dark:bg-darkCard p-6">
+              <div class="text-xs font-semibold uppercase tracking-wider text-lightAmber dark:text-darkAmber">Живая работа</div>
+              <h2 class="mt-2 text-lg font-bold text-lightText dark:text-darkText">Онлайн-разборы и ДЗ</h2>
+              <p class="mt-2.5 text-sm leading-relaxed text-lightMuted dark:text-darkMuted">
+                Работаем без воды по вашим реальным примерам: живые уроки онлайн, целевые домашние задания и разбор спорных моментов в ЛС.
+              </p>
+            </div>
+          </div>
+
+          <!-- Сравнение форматов для трека 'Доработка стратегии' -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div class="rounded-2xl border border-lightBorder dark:border-darkBorder bg-lightCard dark:bg-darkCard p-6 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between">
+                  <h3 class="text-xl font-bold text-lightText dark:text-darkText">Мини-группа (3 человека)</h3>
+                  <span class="rounded-full border border-lightBorder dark:border-darkBorder bg-lightBg dark:bg-darkBg px-3 py-1 text-xs font-medium text-lightMuted dark:text-darkMuted">
+                    Базовая цена
+                  </span>
+                </div>
+                <p class="mt-2 text-sm text-lightMuted dark:text-darkMuted">
+                  Работа в тройке трейдеров: живые разборы ситуаций на рынке, взаимный обмен опытом на созвонах и проверка домашек.
+                </p>
+              </div>
+              <button
+                type="button"
+                data-preset-exp="Уже торгую, есть опыт"
+                data-preset-track="Доработка стратегии"
+                data-preset-format="Мини-группа (3 человека)"
+                class="preset-apply-btn mt-6 w-full rounded-xl border border-lightBorder dark:border-darkBorder bg-lightBg dark:bg-darkBg px-4 py-3 text-sm font-semibold text-lightText dark:text-darkText hover:border-lightAmber dark:hover:border-darkAmber transition-colors cursor-pointer"
+              >
+                Выбрать «Доработку стратегии» в мини-группе →
+              </button>
+            </div>
+
+            <div class="rounded-2xl border-2 border-lightAmber/70 dark:border-darkAmber/70 bg-lightCard dark:bg-darkCard p-6 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between">
+                  <h3 class="text-xl font-bold text-lightText dark:text-darkText">Индивидуально (1 на 1)</h3>
+                  <span class="rounded-full bg-lightAmber/15 dark:bg-darkAmber/15 px-3 py-1 text-xs font-semibold text-lightAmber dark:text-darkAmber">
+                    Персональный тариф
+                  </span>
+                </div>
+                <p class="mt-2 text-sm text-lightMuted dark:text-darkMuted">
+                  Максимальная концентрация только на ваших сделках, ошибках и докрутке стратегии под ваш график и стиль торговли.
+                </p>
+              </div>
+              <button
+                type="button"
+                data-preset-exp="Уже торгую, есть опыт"
+                data-preset-track="Доработка стратегии"
+                data-preset-format="Индивидуально (1 на 1)"
+                class="preset-apply-btn mt-6 w-full rounded-xl bg-lightAmber dark:bg-darkAmber px-4 py-3 text-sm font-semibold text-white dark:text-darkBg hover:opacity-95 transition-opacity cursor-pointer"
+              >
+                Выбрать «Доработку стратегии» 1 на 1 →
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             ВКЛАДКА 5: ФОРМАТ И ПРОЦЕСС
+        ========================================================== -->
+        <section id="tab-format" class="tab-panel space-y-6">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-lightAmber dark:text-darkAmber">
+              Формат и процесс
+            </p>
+            <h1 class="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-lightText dark:text-darkText">
+              Как строится взаимодействие наставника и ученика
+            </h1>
+            <p class="mt-2 text-sm sm:text-base text-lightMuted dark:text-darkMuted max-w-3xl">
+              Никаких заранее записанных курсов на десятки часов. Обучение строится вокруг живого общения, практики и обратной связи.
+            </p>
+          </div>
+
+          <!-- 4 опоры обучения -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div class="rounded-2xl border border-lightBorder dark:border-darkBorder bg-lightCard dark:bg-darkCard p-6">
+              <div class="flex items-center gap-3">
+                <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-lightAmber/15 dark:bg-darkAmber/15 text-xs font-bold text-lightAmber dark:text-darkAmber">
+                  01
+                </span>
+                <h2 class="text-lg font-bold text-lightText dark:text-darkText">Уроки онлайн в прямом эфире</h2>
+              </div>
+              <p class="mt-3 text-sm leading-relaxed text-lightMuted dark:text-darkMuted">
+                Занятия проходят в живом формате в реальном времени. Мы разбираем теорию на актуальных графиках, отвечаем на вопросы по ходу объяснения и не двигаемся дальше, пока тема не станет ясной.
+              </p>
+            </div>
+
+            <div class="rounded-2xl border border-lightBorder dark:border-darkBorder bg-lightCard dark:bg-darkCard p-6">
+              <div class="flex items-center gap-3">
+                <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-lightAmber/15 dark:bg-darkAmber/15 text-xs font-bold text-lightAmber dark:text-darkAmber">
+                  02
+                </span>
+                <h2 class="text-lg font-bold text-lightText dark:text-darkText">Домашние задания и практика</h2>
+              </div>
+              <p class="mt-3 text-sm leading-relaxed text-lightMuted dark:text-darkMuted">
+                После созвонов вы получаете домашние задания для самостоятельной отработки на графиках. Это помогает сразу переводить знания в практический навык и находить слабые места.
+              </p>
+            </div>
+
+            <div class="rounded-2xl border border-lightBorder dark:border-darkBorder bg-lightCard dark:bg-darkCard p-6">
+              <div class="flex items-center gap-3">
+                <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-lightAmber/15 dark:bg-darkAmber/15 text-xs font-bold text-lightAmber dark:text-darkAmber">
+                  03
+                </span>
+                <h2 class="text-lg font-bold text-lightText dark:text-darkText">Поддержка в ЛС в Telegram</h2>
+              </div>
+              <p class="mt-3 text-sm leading-relaxed text-lightMuted dark:text-darkMuted">
+                Между созвонами у вас есть доступ в личные сообщения для вопросов. Можно прислать разметку графика, уточнить непонятный момент по домашке или посоветоваться.
+              </p>
+            </div>
+
+            <div class="rounded-2xl border border-lightBorder dark:border-darkBorder bg-lightCard dark:bg-darkCard p-6">
+              <div class="flex items-center gap-3">
+                <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-lightAmber/15 dark:bg-darkAmber/15 text-xs font-bold text-lightAmber dark:text-darkAmber">
+                  04
+                </span>
+                <h2 class="text-lg font-bold text-lightText dark:text-darkText">Два формата участия по разной цене</h2>
+              </div>
+              <p class="mt-3 text-sm leading-relaxed text-lightMuted dark:text-darkMuted">
+                Вы выбираете: <strong>мини-группа (3 человека)</strong> по более доступной цене или <strong>индивидуальное наставничество (1 на 1)</strong> с максимальным вниманием и гибким расписанием.
+              </p>
+            </div>
+          </div>
+
+          <!-- Блок про знакомство перед стартом -->
+          <div class="rounded-2xl border border-lightBorder dark:border-darkBorder bg-lightCard dark:bg-darkCard p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div>
+              <h3 class="text-base font-bold text-lightText dark:text-darkText">Как начинается работа?</h3>
+              <p class="mt-1 text-sm text-lightMuted dark:text-darkMuted">
+                Вы пишете в Telegram, рассказываете о своём опыте в трейдинге (или что начинаете с нуля), и мы согласуем формат старта.
+              </p>
+            </div>
+            <button
+              type="button"
+              data-tab-target="telegram"
+              class="nav-jump shrink-0 rounded-xl bg-lightAmber dark:bg-darkAmber px-5 py-2.5 text-sm font-semibold text-white dark:text-darkBg hover:opacity-95 transition-opacity cursor-pointer"
+            >
+              Перейти к заявке →
+            </button>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             ВКЛАДКА 6: ЗАЯВКА В TELEGRAM (Конструктор сообщения)
+        ========================================================== -->
+        <section id="tab-telegram" class="tab-panel space-y-6">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-lightAmber dark:text-darkAmber">
+              Связь и запись
+            </p>
+            <h1 class="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-lightText dark:text-darkText">
+              Заявка в Telegram
+            </h1>
+            <p class="mt-2 text-sm sm:text-base text-lightMuted dark:text-darkMuted max-w-3xl">
+              Укажите имя, ваш опыт в трейдинге, интересующий трек и формат — система соберёт готовое сообщение для переписки в Telegram.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Левая часть: поля анкеты -->
+            <div class="lg:col-span-7 rounded-2xl border border-lightBorder dark:border-darkBorder bg-lightCard dark:bg-darkCard p-6 space-y-5">
+              <!-- Имя и Telegram username -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="studentName" class="block text-xs font-semibold uppercase tracking-wider text-lightMuted dark:text-darkMuted mb-2">
+                    Ваше имя
+                  </label>
+                  <input
+                    id="studentName"
+                    type="text"
+                    placeholder="Например: Алексей"
+                    class="w-full rounded-xl border border-lightBorder dark:border-darkBorder bg-lightBg dark:bg-darkBg px-3.5 py-2.5 text-sm text-lightText dark:text-darkText placeholder:text-lightMuted/70 dark:placeholder:text-darkMuted/70 focus:border-lightAmber dark:focus:border-darkAmber focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label for="studentTgHandle" class="block text-xs font-semibold uppercase tracking-wider text-lightMuted dark:text-darkMuted mb-2">
+                    Ваш ник в Telegram
+                  </label>
+                  <input
+                    id="studentTgHandle"
+                    type="text"
+                    placeholder="@username"
+                    class="w-full rounded-xl border border-lightBorder dark:border-darkBorder bg-lightBg dark:bg-darkBg px-3.5 py-2.5 text-sm text-lightText dark:text-darkText placeholder:text-lightMuted/70 dark:placeholder:text-darkMuted/70 focus:border-lightAmber dark:focus:border-darkAmber focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <!-- Уровень опыта -->
+              <div>
+                <span class="block text-xs font-semibold uppercase tracking-wider text-lightMuted dark:text-darkMuted mb-2">
+                  Ваш опыт в трейдинге
+                </span>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    data-exp="С нуля / ничего не знаю"
+                    class="exp-choice rounded-xl border px-4 py-3 text-left text-sm font-semibold transition-colors cursor-pointer"
+                  >
+                    С нуля / ничего не знаю
+                    <span class="block text-xs font-normal text-lightMuted dark:text-darkMuted mt-0.5">
+                      Хочу начать с базы под присмотром
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    data-exp="Уже торгую, есть опыт"
+                    class="exp-choice rounded-xl border px-4 py-3 text-left text-sm font-semibold transition-colors cursor-pointer"
+                  >
+                    Уже торгую, есть опыт
+                    <span class="block text-xs font-normal text-lightMuted dark:text-darkMuted mt-0.5">
+                      Хочу закрыть пробелы и доработать стратегию
+                    </span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Выбор трека -->
+              <div>
+                <span class="block text-xs font-semibold uppercase tracking-wider text-lightMuted dark:text-darkMuted mb-2">
+                  Направление (трек)
+                </span>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <button
+                    type="button"
+                    data-track="Вход в рынок"
+                    class="track-choice rounded-xl border px-3.5 py-2.5 text-left text-sm font-semibold transition-colors cursor-pointer"
+                  >
+                    Вход в рынок
+                  </button>
+
+                  <button
+                    type="button"
+                    data-track="Доработка стратегии"
+                    class="track-choice rounded-xl border px-3.5 py-2.5 text-left text-sm font-semibold transition-colors cursor-pointer"
+                  >
+                    Доработка стратегии
+                  </button>
+
+                  <button
+                    type="button"
+                    data-track="Нужна помощь с выбором"
+                    class="track-choice rounded-xl border px-3.5 py-2.5 text-left text-sm font-semibold transition-colors cursor-pointer"
+                  >
+                    Нужна помощь с выбором
+                  </button>
+                </div>
+              </div>
+
+              <!-- Выбор формата -->
+              <div>
+                <span class="block text-xs font-semibold uppercase tracking-wider text-lightMuted dark:text-darkMuted mb-2">
+                  Формат обучения
+                </span>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    data-format="Мини-группа (3 человека)"
+                    class="format-choice rounded-xl border px-4 py-3 text-left text-sm font-semibold transition-colors cursor-pointer"
+                  >
+                    Мини-группа (3 человека)
+                    <span class="block text-xs font-normal text-lightMuted dark:text-darkMuted mt-0.5">
+                      Уроки онлайн в группе из 3 учеников
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    data-format="Индивидуально (1 на 1)"
+                    class="format-choice rounded-xl border px-4 py-3 text-left text-sm font-semibold transition-colors cursor-pointer"
+                  >
+                    Индивидуально (1 на 1)
+                    <span class="block text-xs font-normal text-lightMuted dark:text-darkMuted mt-0.5">
+                      Личная работа 1 на 1 по гибкому графику
+                    </span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Дополнительный комментарий -->
+              <div>
+                <label for="studentComment" class="block text-xs font-semibold uppercase tracking-wider text-lightMuted dark:text-darkMuted mb-2">
+                  Расскажите коротко о себе или опыте (по желанию)
+                </label>
+                <input
+                  id="studentComment"
+                  type="text"
+                  placeholder="Например: торгую крипту 6 месяцев, хочу навести порядок в входах"
+                  class="w-full rounded-xl border border-lightBorder dark:border-darkBorder bg-lightBg dark:bg-darkBg px-3.5 py-2.5 text-sm text-lightText dark:text-darkText placeholder:text-lightMuted/70 dark:placeholder:text-darkMuted/70 focus:border-lightAmber dark:focus:border-darkAmber focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <!-- Правая часть: предпросмотр сообщения и кнопки отправки -->
+            <div class="lg:col-span-5 rounded-2xl border border-lightBorder dark:border-darkBorder bg-lightCard dark:bg-darkCard p-6 space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-semibold uppercase tracking-wider text-lightMuted dark:text-darkMuted">
+                  Готовое сообщение в Telegram
+                </span>
+                <span id="copyBadge" class="text-xs font-semibold text-lightAmber dark:text-darkAmber opacity-0 transition-opacity">
+                  Скопировано!
+                </span>
+              </div>
+
+              <textarea
+                id="generatedTgText"
+                rows="8"
+                readonly
+                aria-label="Текст сообщения для отправки в Telegram"
+                class="w-full resize-none rounded-xl border border-lightBorder dark:border-darkBorder bg-lightBg dark:bg-darkBg p-4 text-sm leading-relaxed text-lightText dark:text-darkText focus:outline-none"
+              ></textarea>
+
+              <div class="flex flex-col sm:flex-row gap-3">
+                <button
+                  id="copyTgBtn"
+                  type="button"
+                  class="flex-1 inline-flex items-center justify-center rounded-xl border border-lightBorder dark:border-darkBorder bg-lightBg dark:bg-darkBg px-4 py-3 text-sm font-semibold text-lightText dark:text-darkText hover:border-lightAmber dark:hover:border-darkAmber transition-colors cursor-pointer"
+                >
+                  Скопировать текст
+                </button>
+
+                <a
+                  id="directTgAnchor"
+                  href="https://t.me/tarnstd"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="flex-1 inline-flex items-center justify-center rounded-xl bg-lightAmber dark:bg-darkAmber px-4 py-3 text-sm font-semibold text-white dark:text-darkBg hover:opacity-95 transition-opacity"
+                >
+                  Открыть Telegram →
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // Названия вкладок для хлебных крошек
+      const tabTitles = {
+        overview: 'Обзор',
+        strategy: 'О стратегии',
+        entry: 'Вход в рынок',
+        refinement: 'Доработка стратегии',
+        format: 'Формат и процесс',
+        telegram: 'Заявка в Telegram'
+      };
+
+      // Состояние приложения (вкладка «Обзор» активна по умолчанию)
+      const state = {
+        activeTab: 'overview',
+        theme: 'dark',
+        name: '',
+        tgHandle: '',
+        experience: 'С нуля / ничего не знаю',
+        track: 'Вход в рынок',
+        format: 'Мини-группа (3 человека)',
+        comment: '',
+        mentorTelegram: 'tarnstd'
+      };
+
+      const htmlEl = document.documentElement;
+      const themeDarkBtn = document.getElementById('themeDarkBtn');
+      const themeLightBtn = document.getElementById('themeLightBtn');
+      const breadcrumbEl = document.getElementById('currentBreadcrumb');
+
+      // Переключение темы (Dark / Light)
+      function setTheme(theme) {
+        state.theme = theme;
+        const isDark = theme === 'dark';
+        htmlEl.classList.toggle('dark', isDark);
+
+        // Активная кнопка Dark
+        themeDarkBtn.classList.toggle('bg-darkCard', isDark);
+        themeDarkBtn.classList.toggle('text-darkText', isDark);
+        themeDarkBtn.classList.toggle('shadow-xs', isDark);
+        themeDarkBtn.classList.toggle('text-lightMuted', !isDark);
+
+        // Активная кнопка Light
+        themeLightBtn.classList.toggle('bg-lightCard', !isDark);
+        themeLightBtn.classList.toggle('text-lightText', !isDark);
+        themeLightBtn.classList.toggle('shadow-xs', !isDark);
+        themeLightBtn.classList.toggle('text-darkMuted', isDark);
+      }
+
+      themeDarkBtn.addEventListener('click', function () {
+        setTheme('dark');
+      });
+
+      themeLightBtn.addEventListener('click', function () {
+        setTheme('light');
+      });
+
+      // Мобильное меню
+      const sidebar = document.getElementById('sidebar');
+      const mobileBackdrop = document.getElementById('mobileBackdrop');
+      const openSidebarBtn = document.getElementById('openSidebarBtn');
+      const closeSidebarBtn = document.getElementById('closeSidebarBtn');
+
+      function openMobileMenu() {
+        sidebar.classList.remove('-translate-x-full');
+        mobileBackdrop.classList.remove('hidden');
+      }
+
+      function closeMobileMenu() {
+        sidebar.classList.add('-translate-x-full');
+        mobileBackdrop.classList.add('hidden');
+      }
+
+      openSidebarBtn.addEventListener('click', openMobileMenu);
+      closeSidebarBtn.addEventListener('click', closeMobileMenu);
+      mobileBackdrop.addEventListener('click', closeMobileMenu);
+
+      // Переключение вкладок в левой панели
+      function switchTab(tabId) {
+        if (!tabTitles[tabId]) return;
+        state.activeTab = tabId;
+
+        // Показываем только выбранную вкладку
+        document.querySelectorAll('.tab-panel').forEach(function (panel) {
+          panel.classList.toggle('active', panel.id === 'tab-' + tabId);
+        });
+
+        // Подсвечиваем активный пункт в боковом меню
+        document.querySelectorAll('.sidebar-tab').forEach(function (btn) {
+          const isActive = btn.getAttribute('data-tab') === tabId;
+          btn.classList.toggle('bg-lightAmber/15', isActive);
+          btn.classList.toggle('dark:bg-darkAmber/15', isActive);
+          btn.classList.toggle('text-lightAmber', isActive);
+          btn.classList.toggle('dark:text-darkAmber', isActive);
+          btn.classList.toggle('border', isActive);
+          btn.classList.toggle('border-lightAmber/30', isActive);
+          btn.classList.toggle('dark:border-darkAmber/30', isActive);
+
+          btn.classList.toggle('text-lightMuted', !isActive);
+          btn.classList.toggle('dark:text-darkMuted', !isActive);
+          btn.classList.toggle('hover:text-lightText', !isActive);
+          btn.classList.toggle('dark:hover:text-darkText', !isActive);
+          btn.classList.toggle('hover:bg-lightBg', !isActive);
+          btn.classList.toggle('dark:hover:bg-darkBg/60', !isActive);
+        });
+
+        breadcrumbEl.textContent = tabTitles[tabId];
+        closeMobileMenu();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // Клики по вкладкам сайдбара
+      document.querySelectorAll('.sidebar-tab').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          switchTab(btn.getAttribute('data-tab'));
+        });
+      });
+
+      // Кнопки быстрого перехода между вкладками
+      document.querySelectorAll('.nav-jump').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          switchTab(btn.getAttribute('data-tab-target'));
+        });
+      });
+
+      // Подсветка выбранных параметров в форме заявки
+      function syncFormSelections() {
+        document.querySelectorAll('.exp-choice').forEach(function (btn) {
+          const active = btn.getAttribute('data-exp') === state.experience;
+          applyChoiceStyle(btn, active);
+        });
+
+        document.querySelectorAll('.track-choice').forEach(function (btn) {
+          const active = btn.getAttribute('data-track') === state.track;
+          applyChoiceStyle(btn, active);
+        });
+
+        document.querySelectorAll('.format-choice').forEach(function (btn) {
+          const active = btn.getAttribute('data-format') === state.format;
+          applyChoiceStyle(btn, active);
+        });
+      }
+
+      function applyChoiceStyle(el, active) {
+        el.classList.toggle('border-lightAmber', active);
+        el.classList.toggle('dark:border-darkAmber', active);
+        el.classList.toggle('bg-lightAmber/10', active);
+        el.classList.toggle('dark:bg-darkAmber/10', active);
+        el.classList.toggle('text-lightText', active);
+        el.classList.toggle('dark:text-darkText', active);
+
+        el.classList.toggle('border-lightBorder', !active);
+        el.classList.toggle('dark:border-darkBorder', !active);
+        el.classList.toggle('bg-lightBg', !active);
+        el.classList.toggle('dark:bg-darkBg', !active);
+        el.classList.toggle('text-lightText', !active);
+        el.classList.toggle('dark:text-darkText', !active);
+      }
+
+      const generatedTgText = document.getElementById('generatedTgText');
+      const directTgAnchor = document.getElementById('directTgAnchor');
+
+      // Формирование текста сообщения для Telegram
+      function renderTelegramMessage() {
+        const lines = ['Здравствуйте! Хочу обсудить обучение в Tarnostudent.'];
+
+        if (state.name.trim()) {
+          lines.push('Имя: ' + state.name.trim());
+        }
+        if (state.tgHandle.trim()) {
+          lines.push('Telegram: ' + state.tgHandle.trim());
+        }
+
+        lines.push('Опыт в трейдинге: ' + state.experience);
+        lines.push('Трек: ' + state.track);
+        lines.push('Формат: ' + state.format);
+
+        if (state.comment.trim()) {
+          lines.push('О себе / вопрос: ' + state.comment.trim());
+        }
+
+        const message = lines.join('\n');
+        generatedTgText.value = message;
+        directTgAnchor.href = 'https://t.me/' + encodeURIComponent(state.mentorTelegram) + '?text=' + encodeURIComponent(message);
+      }
+
+      // Слушатели формы заявки
+      document.getElementById('studentName').addEventListener('input', function (e) {
+        state.name = e.target.value;
+        renderTelegramMessage();
+      });
+
+      document.getElementById('studentTgHandle').addEventListener('input', function (e) {
+        state.tgHandle = e.target.value;
+        renderTelegramMessage();
+      });
+
+      document.getElementById('studentComment').addEventListener('input', function (e) {
+        state.comment = e.target.value;
+        renderTelegramMessage();
+      });
+
+      document.querySelectorAll('.exp-choice').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.experience = btn.getAttribute('data-exp');
+          syncFormSelections();
+          renderTelegramMessage();
+        });
+      });
+
+      document.querySelectorAll('.track-choice').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.track = btn.getAttribute('data-track');
+          syncFormSelections();
+          renderTelegramMessage();
+        });
+      });
+
+      document.querySelectorAll('.format-choice').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.format = btn.getAttribute('data-format');
+          syncFormSelections();
+          renderTelegramMessage();
+        });
+      });
+
+      // Кнопки пресетов из вкладок «Вход в рынок» и «Доработка стратегии»
+      document.querySelectorAll('.preset-apply-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const exp = btn.getAttribute('data-preset-exp');
+          const track = btn.getAttribute('data-preset-track');
+          const format = btn.getAttribute('data-preset-format');
+
+          if (exp) state.experience = exp;
+          if (track) state.track = track;
+          if (format) state.format = format;
+
+          syncFormSelections();
+          renderTelegramMessage();
+          switchTab('telegram');
+        });
+      });
+
+      // Копирование текста заявки
+      const copyTgBtn = document.getElementById('copyTgBtn');
+      const copyBadge = document.getElementById('copyBadge');
+
+      copyTgBtn.addEventListener('click', function () {
+        generatedTgText.select();
+        generatedTgText.setSelectionRange(0, generatedTgText.value.length);
+
+        let success = false;
+        try {
+          success = document.execCommand('copy');
+        } catch (err) {
+          success = false;
+        }
+
+        if (!success && navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(generatedTgText.value).catch(function () {});
+        }
+
+        copyBadge.classList.remove('opacity-0');
+        setTimeout(function () {
+          copyBadge.classList.add('opacity-0');
+        }, 1800);
+      });
+
+      // Инициализация интерфейса
+      setTheme('dark');
+      switchTab('overview');
+      syncFormSelections();
+      renderTelegramMessage();
+    })();
+  </script>
+</body>
+</html>
